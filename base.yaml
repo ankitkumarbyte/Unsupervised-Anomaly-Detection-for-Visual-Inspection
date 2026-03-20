@@ -1,0 +1,43 @@
+# Anomaly Detection — Base Configuration
+# Override via CLI: python scripts/train.py model=padim data.category=carpet
+
+defaults:
+  - _self_
+
+model:
+  name: patchcore                    # patchcore | padim | autoencoder | spade
+  backbone: wide_resnet50_2          # resnet50 | resnet101 | wide_resnet50_2 | efficientnet_b4
+  layers: [layer2, layer3]
+  coreset_ratio: 0.1                 # PatchCore only
+  knn_k: 9                           # PatchCore only
+  n_components: 550                  # PaDiM only
+  device: auto
+  checkpoint: runs/model.pkl
+
+data:
+  category: bottle                   # MVTec AD category
+  root: data/mvtec
+  image_size: 256
+  center_crop: 224
+  batch_size: 32
+  num_workers: 4
+  normalize_mean: [0.485, 0.456, 0.406]
+  normalize_std:  [0.229, 0.224, 0.225]
+
+threshold:
+  method: percentile                 # percentile | f1_optimal | fixed
+  percentile: 99.0
+  value: 0.5                         # used when method=fixed
+
+postprocessor:
+  gaussian_sigma: 4.0
+  morphological_kernel: 5
+
+evaluation:
+  metrics: [auroc, aupr, f1, precision, recall, pixel_auroc, aupro]
+  save_heatmaps: true
+  output_dir: runs/eval
+
+logging:
+  level: INFO
+  format: json
